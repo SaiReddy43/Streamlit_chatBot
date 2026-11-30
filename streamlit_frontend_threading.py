@@ -1,7 +1,8 @@
 import streamlit as st
-from langchain_backend import workflow
+from langchain_backend import workflow,llm
 from langchain_core.messages import HumanMessage
 import uuid
+
 
 def get_thread_id():
     return str(uuid.uuid4())
@@ -11,9 +12,10 @@ def get_thread_id():
 #         st.session_state['chat_thread'].append(thread)
 
 
+
 def chat():
     st.session_state['thread_id']=get_thread_id()
-    st.session_state['chat_thread'].append(st.session_state['thread_id'])
+    st.session_state['chat_thread'].append({'title':'current_conversation','thread':st.session_state['thread_id']})
     st.session_state['message_history']=[]
 
 def load_conversation(thread_id):
@@ -34,6 +36,24 @@ if 'thread_id' not in st.session_state:
 
 st.sidebar.title("ChatBot")
 if st.sidebar.button("New Chat"):
+    # prompt=f"""generate the title for conversation based on the following message history {st.session_state['message_history']}"""
+    # title=llm.invoke(prompt).content
+    # st.session_state['chat_thread'].append({'title':title,'thread':st.session_state['thread_id']})
+    prompt = f"""
+        Generate a short title for this conversation:
+        {st.session_state['message_history']}
+
+        Return only the title.
+        """
+
+    title = llm.invoke(prompt).content
+
+        # Update existing conversation title
+    for conversation in st.session_state['chat_thread']:
+
+        if conversation['thread'] == st.session_state['thread_id']:
+            conversation['title'] = title
+            break
     chat()
 
     
@@ -53,8 +73,10 @@ st.sidebar.header("History")
 
 
 
-for thread in st.session_state['chat_thread'][::-1]:
-    if st.sidebar.button(str(thread)):
+for conversation in st.session_state['chat_thread'][::-1]:
+    title = conversation['title']
+    thread = conversation['thread']
+    if st.sidebar.button(title,key=thread):
         st.session_state['thread_id']=thread
         msgs=load_conversation(thread)
         temp_messages=[]
