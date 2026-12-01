@@ -1,5 +1,5 @@
 import streamlit as st
-from langchain_backend import workflow
+from langgraph_backend import workflow
 from langchain_core.messages import HumanMessage
 
 config={"configurable":{"thread_id":"thread_1"}}
