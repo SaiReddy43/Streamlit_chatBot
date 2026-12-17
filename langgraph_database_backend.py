@@ -7,6 +7,7 @@ from langchain_core.messages import BaseMessage, HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.message import add_messages
 import sqlite3
+from pathlib import Path
 
 load_dotenv()
 
@@ -17,10 +18,17 @@ class ChatState(TypedDict):
 
 llm = ChatGroq(model="openai/gpt-oss-20b")
 
+DB_PATH = Path(__file__).resolve().parent / "chatbot.db"
+
 conn = sqlite3.connect(
-    database="chatbot.db",
+    database=str(DB_PATH),
     check_same_thread=False
 )
+
+# conn = sqlite3.connect(
+#     database="chatbot.db",
+#     check_same_thread=False
+# )
 
 checkpointer = SqliteSaver(conn=conn)
 
