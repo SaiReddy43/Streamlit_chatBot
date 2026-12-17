@@ -4,3 +4,10 @@ langgraph
 python-dotenv
 langchain-groq
 pydantic
+langchain-community 
+ddgs 
+requests 
+langgraph-prebuilt
+
+langgraph-checkpoint-sqlite 
+langchain-core 
